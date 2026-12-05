@@ -8,5 +8,6 @@ export const getAccount = createServerFn({ method: "GET" })
     if (error) throw new Error("Unable to load your account. Please try again.");
     const { data: referrals, error: referralError } = await context.supabase.rpc("count_my_referrals");
     if (referralError) throw new Error("Unable to load your invitations. Please try again.");
-    return { profile, referrals };
+    const { data: identity } = await context.supabase.from("login_identifiers").select("username, phone").eq("user_id", context.userId).maybeSingle();
+    return { profile: { ...profile, username: identity?.username ?? null }, referrals };
   });

@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Mail, Eye, EyeOff, Check, Globe } from "lucide-react";
+import { UserRound, Eye, EyeOff, Check, Globe } from "lucide-react";
+import { signInByIdentifier } from "@/lib/login.functions";
+import { usernameEmail, usernameSchema } from "@/lib/login-validation";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { checkInviteCode } from "@/lib/signup-validation";
@@ -55,7 +57,9 @@ function Index() {
         if (error) throw error;
         setNotice("If an account exists, a password reset link has been sent. Please check your email.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") || "") });
+        const result = await signInByIdentifier({ data: { identifier: String(form.get("identifier") || ""), password: String(form.get("password") || "") } });
+        if (result.error || !result.session) throw new Error(result.error || "Unable to sign in.");
+        const { error } = await supabase.auth.setSession(result.session);
         if (error) throw error;
         await navigate({ to: "/dashboard", replace: true });
       }
@@ -112,10 +116,10 @@ function Index() {
 
               <form className="mt-8 space-y-5" onSubmit={submit}>
                 <div>
-                  <label htmlFor="email" className="mb-3 block text-sm font-semibold text-foreground">{t("Email")}</label>
+                  <label htmlFor="identifier" className="mb-3 block text-sm font-semibold text-foreground">{t(reset ? "Email" : "Phone number or username")}</label>
                   <div className="flex h-16 items-center rounded-xl border border-border bg-background px-6">
-                    <input id="email" name="email" required autoComplete="email" type="email" placeholder={t("Enter your email")}  className="min-w-0 flex-1 bg-transparent text-base font-medium text-foreground outline-none placeholder:text-muted-foreground" />
-                    <Mail className="h-5 w-5 shrink-0 text-muted-foreground" />
+                    <input id="identifier" name={reset ? "email" : "identifier"} required maxLength={255} autoComplete={reset ? "email" : "username"} type={reset ? "email" : "text"} placeholder={t(reset ? "Enter your email" : "Enter phone number (+95…) or username")} className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground" />
+                    <UserRound className="h-5 w-5 shrink-0 text-muted-foreground" />
                   </div>
                 </div>
                 <div hidden={reset}>
@@ -170,6 +174,7 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
     setError(""); setBusy(true);
     try {
       const details = validatePersonalDetails({ fullName: form.get("fullName"), phoneCountry, phone: form.get("phone") });
+      const username = usernameSchema.parse(form.get("username"));
       const password = String(form.get("regPassword") || "");
       if (password !== form.get("confirmPassword")) throw new Error("Passwords do not match.");
       const invite_code = await checkInviteCode(String(form.get("invite") || ""), async (_code) => {
@@ -178,15 +183,15 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
         return data === true;
       });
       const { data, error } = await supabase.auth.signUp({
-        email: String(form.get("regEmail") || "").trim(), password,
+        email: usernameEmail(username), password,
         options: { emailRedirectTo: window.location.origin, data: {
-          first_name: details.fullName, middle_name: "", last_name: "",
+          username, first_name: details.fullName, middle_name: "", last_name: "",
           phone: details.phone, country: "", invite_code,
         } },
       });
-      if (error) throw error;
+      if (error) throw new Error(error.message.includes("Database error") || error.message.includes("already") ? "Unable to create account. The username or phone number may already be in use." : error.message);
       if (data.session) await navigate({ to: "/dashboard", replace: true });
-      else setNotice("Check your email to confirm your account before signing in.");
+      else setNotice("Unable to sign in automatically. Please try signing in with your username and password.");
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to create account."); }
     finally { setBusy(false); }
   }
@@ -221,8 +226,8 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
           <input id="fullName" name="fullName" required maxLength={100} autoComplete="name" className={inputCls} placeholder={t("Enter your full name")} />
         </div>
         <div>
-          <label htmlFor="regEmail" className={labelCls}>{t("Email")}</label>
-          <input id="regEmail" name="regEmail" required type="email" autoComplete="email" className={inputCls} placeholder={t("Enter your email")}  />
+          <label htmlFor="username" className={labelCls}>{t("Username")}</label>
+          <input id="username" name="username" required minLength={3} maxLength={30} pattern="[A-Za-z][A-Za-z0-9_]{2,29}" autoComplete="username" className={inputCls} placeholder={t("Enter your username")} />
         </div>
         <div>
           <label htmlFor="regPassword" className={labelCls}>{t("Password")}</label>

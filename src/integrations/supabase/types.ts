@@ -50,6 +50,52 @@ export type Database = {
           },
         ]
       }
+      login_attempt_limits: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      login_identifiers: {
+        Row: {
+          phone: string
+          user_id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          phone: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          phone?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "login_identifiers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           balance: number
@@ -106,6 +152,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_login_attempt: { Args: { _key: string }; Returns: boolean }
       count_my_referrals: { Args: Record<PropertyKey, never>; Returns: number }
       invite_code_exists: { Args: { _code: string }; Returns: boolean }
     }
