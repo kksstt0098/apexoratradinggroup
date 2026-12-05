@@ -4,6 +4,8 @@ import { Mail, Eye, EyeOff, Check, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { checkInviteCode } from "@/lib/signup-validation";
+import { phoneCountries, validatePersonalDetails } from "@/lib/signup-personal-details";
+import type { CountryCode } from "libphonenumber-js";
 import { BrandLogo } from "@/components/brand-logo";
 import { LoginDisclaimer } from "@/components/login-disclaimer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -160,11 +162,14 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>("MM");
+  const regionNames = new Intl.DisplayNames([language === "my" ? "my" : "en"], { type: "region" });
   async function signup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setError(""); setBusy(true);
     try {
+      const details = validatePersonalDetails({ fullName: form.get("fullName"), phoneCountry, phone: form.get("phone") });
       const password = String(form.get("regPassword") || "");
       if (password !== form.get("confirmPassword")) throw new Error("Passwords do not match.");
       const invite_code = await checkInviteCode(String(form.get("invite") || ""), async (_code) => {
@@ -175,8 +180,8 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
       const { data, error } = await supabase.auth.signUp({
         email: String(form.get("regEmail") || "").trim(), password,
         options: { emailRedirectTo: window.location.origin, data: {
-          first_name: String(form.get("firstName") || "").trim(), middle_name: String(form.get("middleName") || "").trim(),
-          last_name: String(form.get("lastName") || "").trim(), phone: String(form.get("phone") || "").trim(), country: form.get("country"), invite_code,
+          first_name: details.fullName, middle_name: "", last_name: "",
+          phone: details.phone, country: "", invite_code,
         } },
       });
       if (error) throw error;
@@ -211,19 +216,9 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
       </div>
 
       <form className="mt-6 space-y-4" onSubmit={signup}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="firstName" className={labelCls}>{t("First Name")}</label>
-            <input id="firstName" name="firstName" required className={inputCls} placeholder={t("Enter your first name")}  />
-          </div>
-          <div>
-            <label htmlFor="middleName" className={labelCls}>{t("Middle Name (Optional)")}</label>
-            <input id="middleName" name="middleName" className={inputCls} placeholder={t("Enter your middle name")}  />
-          </div>
-        </div>
         <div>
-          <label htmlFor="lastName" className={labelCls}>{t("Last Name")}</label>
-          <input id="lastName" name="lastName" required className={inputCls} placeholder={t("Enter your last name")}  />
+          <label htmlFor="fullName" className={labelCls}>{t("Full Name")}</label>
+          <input id="fullName" name="fullName" required maxLength={100} autoComplete="name" className={inputCls} placeholder={t("Enter your full name")} />
         </div>
         <div>
           <label htmlFor="regEmail" className={labelCls}>{t("Email")}</label>
@@ -273,17 +268,20 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
         </div>
         <div>
           <label htmlFor="phone" className={labelCls}>{t("Phone Number")}</label>
-          <input id="phone" name="phone" required type="tel" className={inputCls} placeholder={t("+15551234567 (Country Code Required)")}  />
-        </div>
-        <div>
-          <label htmlFor="country" className={labelCls}>{t("Country/Region of Residence")}</label>
-          <select id="country" name="country" required defaultValue="" className={inputCls}>
-            <option value="" disabled>{t("Please select your country")}</option>
-            {Array.from({ length: 26 * 26 }, (_, i) => String.fromCharCode(65 + Math.floor(i / 26), 65 + i % 26)).map(code => {
-              const region = new Intl.DisplayNames(["en"], { type: "region" }).of(code);
-              return region && region !== code ? { code, region } : null;
-            }).filter((item): item is { code: string; region: string } => item !== null).sort((a, b) => a.region.localeCompare(b.region)).map(({ code, region }) => <option key={code} value={code}>{region}</option>)}
-          </select>
+          <div className="flex h-12 items-center rounded-lg border border-border bg-background focus-within:ring-2 focus-within:ring-ring">
+            <Select value={phoneCountry} onValueChange={(value) => {
+              const selected = phoneCountries.find(({ country }) => country === value);
+              if (selected) setPhoneCountry(selected.country);
+            }}>
+              <SelectTrigger aria-label={t("Country code")} className="h-full w-[112px] shrink-0 rounded-none border-0 border-r border-border px-3 text-xs shadow-none focus-visible:ring-0">
+                <span>{phoneCountry} +{phoneCountries.find(({ country }) => country === phoneCountry)?.callingCode}</span>
+              </SelectTrigger>
+              <SelectContent position="popper" className="max-h-64">
+                {phoneCountries.map(({ country, callingCode }) => <SelectItem key={country} value={country}>{regionNames.of(country)} +{callingCode}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <input id="phone" name="phone" required type="tel" inputMode="tel" maxLength={25} autoComplete="tel-national" className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground" placeholder={t("Enter your phone number")} />
+          </div>
         </div>
         <div>
           <label htmlFor="invite" className={labelCls}>{t("Invite Code (Optional)")}</label>
