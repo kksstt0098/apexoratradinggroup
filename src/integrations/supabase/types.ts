@@ -23,6 +23,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address_path: string
           created_at?: string
@@ -63,6 +64,7 @@ export type Database = {
           phone: string | null
           referred_by: string | null
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           country?: string | null
@@ -104,7 +106,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      count_my_referrals: { Args: never; Returns: number }
+      count_my_referrals: { Args: Record<PropertyKey, never>; Returns: number }
       invite_code_exists: { Args: { _code: string }; Returns: boolean }
     }
     Enums: {
