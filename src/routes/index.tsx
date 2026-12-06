@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { UserRound, Eye, EyeOff, Check, Globe } from "lucide-react";
+import { UserRound, Eye, EyeOff, Globe } from "lucide-react";
 import { signInByIdentifier } from "@/lib/login.functions";
 import { generateUsername, usernameEmail } from "@/lib/login-validation";
 import { Button } from "@/components/ui/button";
@@ -96,13 +96,13 @@ function Index() {
           <SelectContent align="end"><SelectItem value="en">English</SelectItem><SelectItem value="my">မြန်မာ</SelectItem></SelectContent>
         </Select>
       </header>
-      <main className="flex flex-1 items-center justify-center px-4 pt-4 pb-10 sm:px-10 lg:justify-end lg:px-0 lg:pr-[16%]">
+      <main className={`flex flex-1 items-center justify-center px-4 sm:px-10 lg:justify-end lg:px-0 lg:pr-[16%] ${mode === "create" ? "pt-0 pb-6" : "pt-4 pb-10"}`}>
         <div
           ref={panelRef}
-          className="w-full max-w-[612px] rounded-3xl bg-card px-6 py-8 shadow-2xl sm:px-10 sm:py-12 "
+          className={`w-full bg-card shadow-2xl ${mode === "create" ? "max-w-[480px] rounded-2xl px-5 py-4 sm:px-8 sm:py-6" : "max-w-[612px] rounded-3xl px-6 py-8 sm:px-10 sm:py-12"}`}
         >
-          <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-background shadow-sm sm:h-24 sm:w-24">
-            <BrandLogo className="h-12 w-14 sm:h-16 sm:w-20" />
+          <div className={`mx-auto grid place-items-center rounded-full bg-background shadow-sm ${mode === "create" ? "size-12 sm:size-14" : "h-20 w-20 sm:h-24 sm:w-24"}`}>
+            <BrandLogo className={mode === "create" ? "h-8 w-10" : "h-12 w-14 sm:h-16 sm:w-20"} />
           </div>
 
           {mode === "signin" ? (
@@ -198,29 +198,18 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const labelCls = "mb-2 block text-xs font-semibold text-foreground";
+  const labelCls = "mb-1 block text-xs font-semibold text-foreground";
   const inputCls =
-    "h-12 w-full rounded-lg border border-border bg-background px-4 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground";
+    "h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="mx-auto w-full max-w-[520px]">
-      <h2 className="mt-6 text-center text-2xl font-bold text-foreground">{t("Create account")}</h2>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
+      <h2 className="mt-2 text-center text-xl font-bold text-foreground">{t("Create account")}</h2>
+      <p className="mx-auto mt-1 max-w-[320px] text-center text-xs leading-relaxed text-muted-foreground">
         {t("Provide your details to begin your trading journey with us.")}
       </p>
 
-      <div className="mt-8 flex items-end justify-between border-b border-border pb-3">
-        <div>
-          <span className="text-base font-bold text-foreground">{t("Personal Details")}</span>
-          <div className="mt-2 h-[3px] w-44 rounded-full bg-primary" />
-        </div>
-        <span className="mb-1 flex items-center gap-1 text-xs text-muted-foreground">
-          <Check className="h-3.5 w-3.5" />
-          {t("Step: 1 / 2")}
-        </span>
-      </div>
-
-      <form className="mt-6 space-y-4" onSubmit={signup}>
+      <form className="mt-4 space-y-2.5" onSubmit={signup}>
         <div>
           <label htmlFor="fullName" className={labelCls}>{t("Full Name")}</label>
           <input id="fullName" name="fullName" required maxLength={100} autoComplete="name" className={inputCls} placeholder={t("Enter your full name")} />
@@ -240,7 +229,7 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
               size="icon"
               onClick={() => setShowPw(!showPw)}
               aria-label="Toggle password"
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
             >
               {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
@@ -261,7 +250,7 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
               size="icon"
               onClick={() => setShowConfirm(!showConfirm)}
               aria-label="Toggle confirm password"
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
             >
               {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
@@ -269,7 +258,7 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
         </div>
         <div>
           <label htmlFor="phone" className={labelCls}>{t("Phone Number")}</label>
-          <div className="flex h-12 items-center rounded-lg border border-border bg-background focus-within:ring-2 focus-within:ring-ring">
+          <div className="flex h-11 items-center rounded-lg border border-border bg-background focus-within:ring-2 focus-within:ring-ring">
             <Select value={phoneCountry} onValueChange={(value) => {
               const selected = phoneCountries.find(({ country }) => country === value);
               if (selected) setPhoneCountry(selected.country);
@@ -281,7 +270,7 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
                 {phoneCountries.map(({ country, callingCode }) => <SelectItem key={country} value={country}>{regionNames.of(country)} +{callingCode}</SelectItem>)}
               </SelectContent>
             </Select>
-            <input id="phone" name="phone" required type="tel" inputMode="tel" maxLength={25} autoComplete="tel-national" className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground" placeholder={t("Enter your phone number")} />
+            <input id="phone" name="phone" required type="tel" inputMode="tel" maxLength={25} autoComplete="tel-national" className="h-full min-w-0 flex-1 bg-transparent px-3 text-base text-foreground outline-none placeholder:text-muted-foreground" placeholder={t("Enter your phone number")} />
           </div>
         </div>
         <div>
@@ -294,15 +283,15 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
         <Button
           disabled={busy}
           type="submit"
-          className="h-12 w-full rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90"
+          className="h-11 w-full rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-sm transition hover:opacity-90"
         >
           {t(busy ? "Creating account…" : "Continue")}
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-muted-foreground">
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1 text-center text-xs text-muted-foreground">
         {t("Already a customer?")}{" "}
-        <Button type="button" variant="link" onClick={onBack} className="font-semibold text-primary underline">
+        <Button type="button" variant="link" onClick={onBack} className="h-auto whitespace-normal px-0 py-1 text-xs font-semibold text-primary underline">
           {t("Sign in to your account")}
         </Button>
       </p>
