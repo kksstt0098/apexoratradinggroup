@@ -83,7 +83,7 @@ function Index() {
         alt=""
         width={1920}
         height={1088}
-        className="fixed inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="relative flex min-h-screen flex-col" lang={language}>
       <header className="mx-auto grid w-full max-w-[1640px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 text-login-foreground sm:px-10 lg:px-[7%]">
