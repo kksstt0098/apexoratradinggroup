@@ -58,7 +58,7 @@ function Index() {
         setNotice("If an account exists, a password reset link has been sent. Please check your email.");
       } else {
         const result = await signInByIdentifier({ data: { identifier: String(form.get("identifier") || ""), password: String(form.get("password") || "") } });
-        if (result.error || !result.session) throw new Error(result.error || "Unable to sign in.");
+        if ("error" in result) throw new Error(result.error);
         const { error } = await supabase.auth.setSession(result.session);
         if (error) throw error;
         await navigate({ to: "/dashboard", replace: true });
