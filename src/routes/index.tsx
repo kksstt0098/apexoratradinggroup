@@ -96,56 +96,56 @@ function Index() {
           <SelectContent align="end"><SelectItem value="en">English</SelectItem><SelectItem value="my">မြန်မာ</SelectItem></SelectContent>
         </Select>
       </header>
-      <main className={`flex flex-1 items-center justify-center px-4 sm:px-10 lg:justify-end lg:px-0 lg:pr-[16%] ${mode === "create" ? "pt-0 pb-6" : "pt-4 pb-10"}`}>
+      <main className="flex flex-1 items-center justify-center px-4 pt-0 pb-6 sm:px-10 lg:justify-end lg:px-0 lg:pr-[16%]">
         <div
           ref={panelRef}
-          className={`w-full bg-card shadow-2xl ${mode === "create" ? "max-w-[480px] rounded-2xl px-5 py-4 sm:px-8 sm:py-6" : "max-w-[612px] rounded-3xl px-6 py-8 sm:px-10 sm:py-12"}`}
+          className="w-full max-w-[480px] rounded-2xl bg-card px-5 py-4 shadow-2xl sm:px-8 sm:py-6"
         >
-          <div className={`mx-auto grid place-items-center rounded-full bg-background shadow-sm ${mode === "create" ? "size-12 sm:size-14" : "h-20 w-20 sm:h-24 sm:w-24"}`}>
-            <BrandLogo className={mode === "create" ? "h-8 w-10" : "h-12 w-14 sm:h-16 sm:w-20"} />
+          <div className="mx-auto grid size-12 place-items-center rounded-full bg-background shadow-sm sm:size-14">
+            <BrandLogo className="h-8 w-10" />
           </div>
 
           {mode === "signin" ? (
             <>
-              <h1 className="mt-6 text-center text-2xl font-bold text-foreground sm:text-3xl">
+              <h1 className="mt-2 text-center text-xl font-bold text-foreground">
                 {t(reset ? "Reset password" : "Welcome to VW Markets")}
               </h1>
-              <p className="mt-2 text-center text-sm text-muted-foreground sm:text-base">
+              <p className="mx-auto mt-1 max-w-[320px] text-center text-xs leading-relaxed text-muted-foreground">
                 {t("Please sign-in to your account and start the adventure")}
               </p>
 
-              <form className="mt-8 space-y-5" onSubmit={submit}>
+              <form className="mt-4 space-y-2.5" onSubmit={submit}>
                 <div>
-                  <label htmlFor="identifier" className="mb-3 block text-sm font-semibold text-foreground">{t(reset ? "Email" : "Phone number or username")}</label>
-                  <div className="flex h-16 items-center rounded-xl border border-border bg-background px-6">
-                    <input id="identifier" name={reset ? "email" : "identifier"} required maxLength={255} autoComplete={reset ? "email" : "username"} type={reset ? "email" : "text"} placeholder={t(reset ? "Enter your email" : "Enter phone number (+95…) or username")} className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground" />
-                    <UserRound className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  <label htmlFor="identifier" className="mb-1 block text-xs font-semibold text-foreground">{t(reset ? "Email" : "Phone number or username")}</label>
+                  <div className="flex h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+                    <input id="identifier" name={reset ? "email" : "identifier"} required maxLength={255} autoComplete={reset ? "email" : "username"} type={reset ? "email" : "text"} placeholder={t(reset ? "Enter your email" : "Phone number or username")} className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" />
+                    <UserRound className="h-4 w-4 shrink-0 text-muted-foreground" />
                   </div>
                 </div>
                 <div hidden={reset}>
-                  <label htmlFor="password" className="mb-3 block text-sm font-semibold text-foreground">{t("Password")}</label>
-                  <div className="flex h-16 items-center rounded-xl border border-border bg-background px-6">
-                    <input id="password" name="password" required={!reset} autoComplete="current-password" type={show ? "text" : "password"} placeholder={t("Enter your password")}  className="min-w-0 flex-1 bg-transparent text-base font-medium text-foreground outline-none placeholder:text-muted-foreground" />
+                  <label htmlFor="password" className="mb-1 block text-xs font-semibold text-foreground">{t("Password")}</label>
+                  <div className="flex h-11 items-center rounded-lg border border-border bg-background pl-3 pr-1 focus-within:ring-2 focus-within:ring-ring">
+                    <input id="password" name="password" required={!reset} autoComplete="current-password" type={show ? "text" : "password"} placeholder={t("Enter your password")}  className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" />
                     <Button type="button" variant="ghost" size="icon" onClick={() => setShow(!show)} aria-label="Toggle password" className="shrink-0 text-muted-foreground">
-                      {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
                 <div className="flex justify-end">
-                  <Button type="button" variant="link" onClick={() => { setReset(!reset); setError(""); setNotice(""); }}>{t(reset ? "Back to Sign In" : "Reset password")}</Button>
+                  <Button type="button" variant="link" className="h-auto px-0 py-1 text-xs" onClick={() => { setReset(!reset); setError(""); setNotice(""); }}>{t(reset ? "Back to Sign In" : "Reset password")}</Button>
                 </div>
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 {notice && <p role="status" className="text-sm text-foreground">{notice}</p>}
-                <Button type="submit" disabled={busy} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground shadow-lg transition hover:opacity-90 sm:h-[70px]">
+                <Button type="submit" disabled={busy} className="h-11 w-full rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-sm transition hover:opacity-90">
                   {t(busy ? (reset ? "Sending…" : "Signing in…") : reset ? "Send reset link" : "Sign In")}
                 </Button>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 pt-2">
                   <span className="h-px flex-1 bg-border" />
-                  <span className="text-sm text-muted-foreground sm:text-base">{t("Don't have an account yet?")}</span>
+                  <span className="text-center text-xs text-muted-foreground">{t("Don't have an account yet?")}</span>
                   <span className="h-px flex-1 bg-border" />
                 </div>
-                <div className="pt-2 text-center text-sm font-semibold text-foreground sm:text-base">
-                  <Button type="button" variant="link" onClick={() => setMode("create")} className="text-foreground hover:underline">{t("Create Live Account")}</Button>
+                <div className="text-center">
+                  <Button type="button" variant="link" onClick={() => setMode("create")} className="h-auto whitespace-normal px-0 py-1 text-xs font-semibold text-primary underline">{t("Create Live Account")}</Button>
                 </div>
               </form>
             </>
