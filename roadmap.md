@@ -1,6 +1,7 @@
 # Account work
+- [x] Generate signup usernames automatically and remove the username input; real signup and both phone/password and generated-username/password login verified on phone.
 - [x] Simplify signup to one full-name field and a country-code selector beside the phone number; remove the separate residence selector.
-- [ ] Remove signup email and update account credentials consistently (waiting for the user's choice of phone/password sign-in or email in a later step).
+- [x] Remove signup email and update account credentials consistently; phone/password and username/password sign-in verified.
 - [x] Build screenshot-matched Deposit page and connect Deposit entry points; signed-in phone/PC amount entry, USD conversion and Next notice verified. Payment processing and MMK exchange rates remain unconfigured, with no balance changes.
 - [x] Fix XAUUSD/XAGUSD charts for Binance 403 responses; regression tests pass, actual COMEX candles verified for all four intervals, and signed-in phone charts render. Published-site update still requires republishing.
 - [x] Replace sample quotes with actual Swissquote Forex/metals bid/ask; verified automatic timestamp and price updates on PC and phone.

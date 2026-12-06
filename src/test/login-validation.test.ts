@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { normalizeLoginIdentifier, usernameEmail, usernameSchema } from "../lib/login-validation";
+import { generateUsername, normalizeLoginIdentifier, usernameEmail, usernameSchema } from "../lib/login-validation";
 
 describe("phone or username credentials", () => {
+  it("automatically generates distinct usable usernames without personal input", () => {
+    const first = generateUsername();
+    const second = generateUsername();
+    expect(first).toMatch(/^vw_[a-f0-9]{24}$/);
+    expect(second).not.toBe(first);
+    expect(normalizeLoginIdentifier(first)).toBe(first);
+    expect(usernameEmail(first)).toBe(`${first}@accounts.vwmarkets.invalid`);
+  });
   it("normalizes username case", () => expect(normalizeLoginIdentifier(" Kaung_123 ")).toBe("kaung_123"));
   it("normalizes international phone input", () => expect(normalizeLoginIdentifier("+95 9770 123456")).toBe("+959770123456"));
   it("does not guess a missing dialing code", () => expect(() => normalizeLoginIdentifier("09770123456")).toThrow());

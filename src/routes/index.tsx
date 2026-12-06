@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { UserRound, Eye, EyeOff, Check, Globe } from "lucide-react";
 import { signInByIdentifier } from "@/lib/login.functions";
-import { usernameEmail, usernameSchema } from "@/lib/login-validation";
+import { generateUsername, usernameEmail } from "@/lib/login-validation";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { checkInviteCode } from "@/lib/signup-validation";
@@ -174,7 +174,7 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
     setError(""); setBusy(true);
     try {
       const details = validatePersonalDetails({ fullName: form.get("fullName"), phoneCountry, phone: form.get("phone") });
-      const username = usernameSchema.parse(form.get("username"));
+      const username = generateUsername();
       const password = String(form.get("regPassword") || "");
       if (password !== form.get("confirmPassword")) throw new Error("Passwords do not match.");
       const invite_code = await checkInviteCode(String(form.get("invite") || ""), async (_code) => {
@@ -224,10 +224,6 @@ function CreateAccountPanel({ onBack, language }: { onBack: () => void; language
         <div>
           <label htmlFor="fullName" className={labelCls}>{t("Full Name")}</label>
           <input id="fullName" name="fullName" required maxLength={100} autoComplete="name" className={inputCls} placeholder={t("Enter your full name")} />
-        </div>
-        <div>
-          <label htmlFor="username" className={labelCls}>{t("Username")}</label>
-          <input id="username" name="username" required minLength={3} maxLength={30} pattern="[A-Za-z][A-Za-z0-9_]{2,29}" autoComplete="username" className={inputCls} placeholder={t("Enter your username")} />
         </div>
         <div>
           <label htmlFor="regPassword" className={labelCls}>{t("Password")}</label>

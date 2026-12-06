@@ -8,6 +8,9 @@ export const loginSchema = z.object({
 export function usernameEmail(username: string) {
   return `${usernameSchema.parse(username)}@accounts.vwmarkets.invalid`;
 }
+export function generateUsername() {
+  return usernameSchema.parse(`vw_${crypto.randomUUID().replace(/-/g, "").slice(0, 24)}`);
+}
 export function normalizeLoginIdentifier(value: string) {
   const text = value.trim();
   if (/^[+\d\s()-]+$/.test(text)) {
